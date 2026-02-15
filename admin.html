@@ -32,6 +32,14 @@
       <input id="formEndpoint" placeholder="https://formspree.io/f/your-id  or  mailto:you@example.com" style="flex:1;padding:6px;border-radius:6px;border:1px solid #ccc">
     </div>
 
+    <div style="margin-top:12px;display:flex;gap:12px;align-items:center;">
+      <label style="font-weight:600">صورة الملف الشخصي:</label>
+      <input id="profileFile" type="file" accept="image/*">
+      <button id="btnSaveProfile" class="secondary">حفظ الصورة</button>
+      <button id="btnClearProfile" class="warn">مسح الصورة</button>
+      <div id="profilePreview" style="width:72px;height:72px;border-radius:50%;overflow:hidden;border:1px solid #ddd;background:#f6f6f6;display:inline-block;vertical-align:middle"></div>
+    </div>
+
     <div style="margin-top:12px">
       <label>محرر HTML (div.cv-wrapper):</label>
       <textarea id="taHtml" placeholder="سيظهر هنا محتوى div.cv-wrapper بعد التحميل..."></textarea>
@@ -132,6 +140,36 @@
     // Persist endpoint as user types or changes field
     const epInput = document.getElementById('formEndpoint');
     if(epInput){ epInput.addEventListener('change', (e)=>{ try{ localStorage.setItem('form_endpoint', e.target.value||''); alert('تم حفظ نقطة النهاية (Form endpoint) محلياً.'); }catch(_){ } }); }
+
+    // Profile image upload/save/clear
+    const profileFile = document.getElementById('profileFile');
+    const btnSaveProfile = document.getElementById('btnSaveProfile');
+    const btnClearProfile = document.getElementById('btnClearProfile');
+    const profilePreview = document.getElementById('profilePreview');
+
+    function renderProfilePreview(){
+      try{
+        const d = localStorage.getItem('profile_image');
+        if(d){ profilePreview.innerHTML = `<img src="${d}" style="width:72px;height:72px;object-fit:cover">`; }
+        else { profilePreview.innerHTML = ''; }
+      }catch(_){ profilePreview.innerHTML = ''; }
+    }
+
+    // show existing on load
+    try{ renderProfilePreview(); }catch(_){ }
+
+    if(btnSaveProfile){ btnSaveProfile.addEventListener('click', ()=>{
+      if(profileFile && profileFile.files && profileFile.files[0]){
+        const f = profileFile.files[0];
+        const reader = new FileReader();
+        reader.onload = function(ev){ try{ const data = ev.target.result; localStorage.setItem('profile_image', data); renderProfilePreview(); alert('تم حفظ الصورة محلياً. لعرضها في المعاينة اضغط "فتح معاينة" أو افتح index.html'); }catch(_){ alert('فشل الحفظ'); } };
+        reader.readAsDataURL(f);
+      } else { alert('اختر ملف صورة أولاً.'); }
+    }); }
+
+    if(btnClearProfile){ btnClearProfile.addEventListener('click', ()=>{
+      try{ localStorage.removeItem('profile_image'); renderProfilePreview(); alert('أزيلت الصورة من التخزين المحلي.'); }catch(_){ alert('فشل الإزالة'); }
+    }); }
   </script>
 </body>
 </html>
