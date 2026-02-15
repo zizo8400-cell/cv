@@ -92,6 +92,11 @@
     document.getElementById('btnSave').addEventListener('click', ()=>{
       const html = document.getElementById('taHtml').value;
       localStorage.setItem('cv_edited_wrapper', html);
+      // also persist Formspree endpoint entered by the user
+      try{
+        const ep = (document.getElementById('formEndpoint')||{}).value || '';
+        if(ep) localStorage.setItem('form_endpoint', ep);
+      }catch(_){ }
       alert('تم الحفظ محلياً. لعرض التغييرات افتح preview.html أو افتح index.html (سيعرض المحتوى المحفوظ).');
     });
 
@@ -117,7 +122,16 @@
     window.addEventListener('load', ()=>{
       const saved = localStorage.getItem('cv_edited_wrapper');
       if(saved){ document.getElementById('taHtml').value = saved; loadPreviewFromHtml(saved); }
+      // load saved Formspree endpoint into the input (if any)
+      try{
+        const ep = localStorage.getItem('form_endpoint');
+        if(ep) document.getElementById('formEndpoint').value = ep;
+      }catch(_){ }
     });
+
+    // Persist endpoint as user types or changes field
+    const epInput = document.getElementById('formEndpoint');
+    if(epInput){ epInput.addEventListener('change', (e)=>{ try{ localStorage.setItem('form_endpoint', e.target.value||''); alert('تم حفظ نقطة النهاية (Form endpoint) محلياً.'); }catch(_){ } }); }
   </script>
 </body>
 </html>

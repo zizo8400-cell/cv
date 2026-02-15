@@ -27,6 +27,8 @@
 
 	واستبدل `your-form-id` بالمعرف الخاص بك ثم احفظ.
 
+ملاحظة بديلة: يمكنك إدخال نقطة النهاية مباشرة من واجهة التحرير `admin.html` (حقل "Formspree endpoint"). الحقل يُخزّن القيمة محلياً في المتصفح (`localStorage`) باسم `form_endpoint` ويُستخدم تلقائياً من الصفحة عند العرض — لا تحتاج لتعديل الكود يدوياً بعد الحفظ.
+
 ملاحظة: إذا لم تزوّد `form-id` سيستخدم الموقع "mailto" كحل بديل — سيفتح تطبيق البريد في جهازك مع محتوى الرسالة جاهزاً.
 
 نشر سريع على GitHub Pages:
@@ -54,6 +56,8 @@
 C:/Users/AbdelazizElsayed/AppData/Local/Python/pythoncore-3.14-64\python.exe -m pip install pyppeteer
 C:/Users/AbdelazizElsayed/AppData/Local/Python/pythoncore-3.14-64\python.exe generate_pdf.py
 ```
+
+ملاحظة: بعد تشغيل `generate_pdf.py` سيظهر ملف `resume.pdf` في نفس المجلد (إن تم إنشاؤه). الصفحة تحتوي أيضاً على زر "تنزيل السيرة PDF" الذي يفتح `resume.pdf` إن وُجد، وإلا فإنه يستدعي طباعة المتصفح كبديل.
 
 2) خطوات رفع إلى GitHub محلياً (بعد إنشاء مستودع على GitHub):
 

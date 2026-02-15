@@ -38,7 +38,7 @@
     }
     body {
       font-family: 'Cairo', 'Inter', sans-serif;
-      background: #0e1e2b;
+      background: #346690;
       color: #eef3f9;
       padding: 1.5rem;
       line-height: 1.7;
@@ -46,7 +46,7 @@
     .cv-wrapper {
       max-width: 1300px;
       margin: 0 auto;
-      background: linear-gradient(165deg, #112433 0%, #1b3043 100%);
+      background: linear-gradient(165deg, #326288 0%, #1b3043 100%);
       border-radius: 40px 40px 28px 28px;
       border: 1px solid #c1a055;
       box-shadow: 0 20px 45px rgba(0,0,0,0.8);
@@ -370,6 +370,7 @@
     <button class="lang-btn active" id="btnAr">العربية</button>
     <button class="lang-btn" id="btnEn">English</button>
     <button class="btn" id="btnPrint" style="margin-left:1rem">طباعة / تنزيل PDF</button>
+    <button class="btn" id="btnDownloadPdf" style="margin-left:0.6rem">تنزيل السيرة PDF</button>
   </div>
 
   <!-- ========== ARABIC CONTENT (default) ========== -->
@@ -411,8 +412,8 @@
       <div><i class="fas fa-envelope"></i> <a href="mailto:a.aziz.elngar@gmail.com">a.aziz.elngar@gmail.com</a></div>
       <div><i class="fas fa-map-pin"></i> الرياض، السعودية</div>
       <div class="social-links">
-        <a href="https://www.linkedin.com/in/your-profile" target="_blank" rel="noreferrer"><i class="fab fa-linkedin"></i></a>
-        <a href="https://twitter.com/your-handle" target="_blank" rel="noreferrer"><i class="fab fa-twitter"></i></a>
+        <a href="https://www.linkedin.com/in/your-profile" target="_blank" rel="noopener noreferrer"><i class="fab fa-linkedin"></i></a>
+        <a href="https://twitter.com/your-handle" target="_blank" rel="noopener noreferrer"><i class="fab fa-twitter"></i></a>
       </div>
     </div>
 
@@ -586,10 +587,14 @@
       </div>
     </div>
     <!-- contact strip EN -->
-    <div class="contact-strip">
+      <div class="contact-strip">
       <div><i class="fas fa-mobile-alt"></i> 0543922532</div>
       <div><i class="fas fa-envelope"></i> <a href="mailto:a.aziz.elngar@gmail.com">a.aziz.elngar@gmail.com</a></div>
       <div><i class="fas fa-map-pin"></i> Riyadh, KSA</div>
+      <div class="social-links">
+        <a href="https://www.linkedin.com/in/your-profile" target="_blank" rel="noopener noreferrer"><i class="fab fa-linkedin"></i></a>
+        <a href="https://twitter.com/your-handle" target="_blank" rel="noopener noreferrer"><i class="fab fa-twitter"></i></a>
+      </div>
     </div>
 
     <div class="main-grid">
@@ -709,7 +714,7 @@
         </div>
 
         <!-- My financial philosophy -->
-        <div style="background:#1e445c; border-radius:28px; padding:1.4rem; margin-top:2rem;">
+        <div style="background:#4a85aa; border-radius:28px; padding:1.4rem; margin-top:2rem;">
           <i class="fas fa-quote-right" style="color:#eecd85; font-size:2rem;"></i>
           <p>Finance professionals play a key role in helping companies grow through innovation and reporting. I am proud to contribute with skills gained from professional education and over thirteen years of experience in financial management, accounting, and procurement.</p>
         </div>
@@ -719,7 +724,7 @@
 
   <!-- footer (bilingual) -->
   <div class="footer">
-    <span class="ar-content">© 2025 عبدالعزيز النجار – جميع الحقوق محفوظة. الرياض، 0543922532</span>
+    <span class="ar-content">© 2025 عبدالعزيز عبدالهادي – جميع الحقوق محفوظة. الرياض، 0543922532</span>
     <span class="en-content">© 2025 Abdulaziz Al-Najjar – All rights reserved. Riyadh, 0543922532</span>
   </div>
 </div><!-- cv-wrapper -->
@@ -739,7 +744,9 @@
       body.classList.remove('en-mode');
       btnAr.classList.add('active'); btnEn.classList.remove('active');
     }
-    try{ localStorage.setItem('site_lang', lang); }catch(_){}
+    try{ localStorage.setItem('site_lang', lang); }catch(_){ }
+    // update PDF download button label if present
+    try{ const dp = document.getElementById('btnDownloadPdf'); if(dp) dp.textContent = (lang === 'en' ? 'Download PDF' : 'تنزيل السيرة PDF'); }catch(_){ }
   }
 
   btnAr.addEventListener('click', () => { applyLang('ar'); window.location.hash = '#ar'; window.scrollTo(0,0); });
@@ -748,6 +755,18 @@
   // print / download PDF via browser print
   const btnPrint = document.getElementById('btnPrint');
   if(btnPrint){ btnPrint.addEventListener('click', ()=> window.print()); }
+
+  // smart PDF download: open /resume.pdf if present, otherwise trigger print
+  const btnDownloadPdf = document.getElementById('btnDownloadPdf');
+  if(btnDownloadPdf){
+    btnDownloadPdf.addEventListener('click', async ()=>{
+      try{
+        const res = await fetch('/resume.pdf', { method: 'HEAD' });
+        if(res && res.ok){ window.open('/resume.pdf','_blank'); return; }
+      }catch(_){ }
+      window.print();
+    });
+  }
 
   // on load, apply stored language or hash
   (function(){
@@ -855,9 +874,12 @@
   })();
   </script>
   <script>
-    // Contact form handler (uses Formspree). Replace with your Formspree form ID.
+    // Contact form handler (uses Formspree). Replace with your Formspree form ID or set it via the admin page.
     (function(){
-      const FORMSPREE_ENDPOINT = 'mailto:a.aziz.elngar@gmail.com'; // configured to open mail client for messages
+      const defaultEndpoint = 'mailto:a.aziz.elngar@gmail.com';
+      let storedEndpoint = '';
+      try{ storedEndpoint = localStorage.getItem('form_endpoint') || ''; }catch(_){ storedEndpoint = ''; }
+      const FORMSPREE_ENDPOINT = (storedEndpoint && storedEndpoint.length) ? storedEndpoint : defaultEndpoint; // configured to open mail client for messages by default
 
       function setupForm(formId, resultId, lang){
         const form = document.getElementById(formId);
