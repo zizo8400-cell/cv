@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>محرر السيرة - محرر الموقع</title>
+  <style>
+    body{font-family:Arial,Helvetica,sans-serif;background:#f4f6f8;color:#222;padding:18px}
+    .wrap{max-width:1100px;margin:12px auto;background:#fff;padding:18px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,0.06)}
+    textarea{width:100%;height:320px;font-family:monospace;font-size:13px;margin-top:8px}
+    .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    button{padding:10px 14px;border-radius:6px;border:none;background:#1766a3;color:#fff;cursor:pointer}
+    button.secondary{background:#6c757d}
+    button.warn{background:#d9534f}
+    .hint{color:#666;margin-top:8px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h2>محرر الموقع — تحرير السيرة دون تعديل الكود</h2>
+    <p class="hint">الخطوات: اضغط "تحميل الموقع الحالي" ثم حرّر المحتوى المرئي أو الكود HTML في المربع. بعد الانتهاء اضغط "حفظ" للحفظ محلياً، أو "تنزيل HTML" للحصول على ملف index.html محدث.
+    </p>
+    <div class="row">
+      <button id="btnLoad">تحميل الموقع الحالي</button>
+      <button id="btnWysiwyg" class="secondary">فتح محرر WYSIWYG</button>
+      <button id="btnSave" class="secondary">حفظ محلياً (localStorage)</button>
+      <button id="btnPreview" class="secondary">فتح معاينة</button>
+      <button id="btnDownload" class="warn">تنزيل HTML محدث</button>
+    </div>
+    <div style="margin-top:8px;display:flex;gap:8px;align-items:center">
+      <label style="font-weight:600">Formspree endpoint / mailto:</label>
+      <input id="formEndpoint" placeholder="https://formspree.io/f/your-id  or  mailto:you@example.com" style="flex:1;padding:6px;border-radius:6px;border:1px solid #ccc">
+    </div>
+
+    <div style="margin-top:12px">
+      <label>محرر HTML (div.cv-wrapper):</label>
+      <textarea id="taHtml" placeholder="سيظهر هنا محتوى div.cv-wrapper بعد التحميل..."></textarea>
+    </div>
+
+    <div style="margin-top:12px">
+      <label>معاينة سريعة (محرر بصري):</label>
+      <iframe id="previewFrame" style="width:100%;height:480px;border:1px solid #ddd;border-radius:6px;margin-top:8px"></iframe>
+    </div>
+
+    <p class="hint">ملاحظة: الحفظ المحلي يخزن المحتوى في متصفحك فقط. استخدم "تنزيل HTML" لتحصل على ملف جاهز للرفع إلى الاستضافة (GitHub Pages، Netlify، الخ.).</p>
+  </div>
+
+  <script>
+    let originalDocString = null;
+    let originalWrapperHTML = null;
+
+    async function loadSource(){
+      // Try to fetch cv2.html (original) then fallback to index.html
+      const urls = ['cv2.html','index.html'];
+      for(const u of urls){
+        try{
+          const res = await fetch(u);
+          if(!res.ok) continue;
+          const t = await res.text();
+          originalDocString = t;
+          const p = new DOMParser().parseFromString(t,'text/html');
+          const w = p.querySelector('.cv-wrapper');
+          if(w){ originalWrapperHTML = w.outerHTML; document.getElementById('taHtml').value = w.outerHTML; loadPreviewFromHtml(w.outerHTML); return; }
+        }catch(e){/*ignore*/}
+      }
+      alert('تعذّر تحميل الملف المصدر (cv2.html أو index.html). تأكد من وجوده في نفس المجلد.');
+    }
+
+    function loadPreviewFromHtml(html){
+      const iframe = document.getElementById('previewFrame');
+      // Build a minimal preview page using the head from originalDocString if available
+      let head = '';
+      if(originalDocString){
+        const p = new DOMParser().parseFromString(originalDocString,'text/html');
+        head = p.head.innerHTML;
+      }
+      const doc = `<!doctype html><html>${head ? '<head>'+head+'</head>':''}<body>${html}</body></html>`;
+      iframe.srcdoc = doc;
+    }
+
+    document.getElementById('btnLoad').addEventListener('click', loadSource);
+
+    document.getElementById('btnWysiwyg').addEventListener('click', ()=>{
+      const ta = document.getElementById('taHtml');
+      const iframe = document.getElementById('previewFrame');
+      iframe.onload = ()=>{
+        try{ iframe.contentDocument.body.contentEditable = true; iframe.contentDocument.designMode = 'on'; alert('المحرر البصري جاهز: يمكنك التعديل مباشرة داخل الإطار.'); }catch(e){ console.warn(e); alert('المحرر البصري غير متاح في هذا المتصفح.'); }
+      };
+      iframe.srcdoc = `<!doctype html><html><body>${ta.value}</body></html>`;
+    });
+
+    document.getElementById('btnSave').addEventListener('click', ()=>{
+      const html = document.getElementById('taHtml').value;
+      localStorage.setItem('cv_edited_wrapper', html);
+      alert('تم الحفظ محلياً. لعرض التغييرات افتح preview.html أو افتح index.html (سيعرض المحتوى المحفوظ).');
+    });
+
+    document.getElementById('btnPreview').addEventListener('click', ()=>{
+      // open preview.html in new tab
+      window.open('preview.html','_blank');
+    });
+
+    document.getElementById('btnDownload').addEventListener('click', ()=>{
+      const edited = document.getElementById('taHtml').value;
+      if(!originalDocString){ alert('يرجى تحميل الموقع أولاً (تحميل الموقع الحالي).'); return; }
+      // Replace the original wrapper HTML with the edited one
+      const replaced = originalDocString.replace(originalWrapperHTML, edited);
+      const blob = new Blob([replaced], {type:'text/html;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'index.html'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    // When textarea changes, update preview
+    document.getElementById('taHtml').addEventListener('input', (e)=> loadPreviewFromHtml(e.target.value));
+
+    // Auto-load if localStorage edited exists
+    window.addEventListener('load', ()=>{
+      const saved = localStorage.getItem('cv_edited_wrapper');
+      if(saved){ document.getElementById('taHtml').value = saved; loadPreviewFromHtml(saved); }
+    });
+  </script>
+</body>
+</html>

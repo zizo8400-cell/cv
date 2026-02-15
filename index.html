@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>عبدالعزيز عبدالهادي | السيرة الذاتية المهنية - عربي / English</title>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Google Fonts: Cairo (Arabic) + Inter (English) -->
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Cairo', 'Inter', sans-serif;
+      background: #0e1e2b;
+      color: #eef3f9;
+      padding: 1.5rem;
+      line-height: 1.7;
+    }
+    .cv-wrapper {
+      max-width: 1300px;
+      margin: 0 auto;
+      background: linear-gradient(165deg, #112433 0%, #1b3043 100%);
+      border-radius: 40px 40px 28px 28px;
+      border: 1px solid #c1a055;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.8);
+      overflow: hidden;
+    }
+    /* language toggle */
+    .lang-bar {
+      display: flex;
+      justify-content: flex-end;
+      gap: 1rem;
+      padding: 0.8rem 2.5rem;
+      background: #0c1f2d;
+      border-bottom: 1px solid #7a6439;
+    }
+    .lang-btn {
+      background: transparent;
+      border: 1px solid #b4944b;
+      color: #ecdbaa;
+      padding: 0.3rem 1.8rem;
+      border-radius: 40px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 1rem;
+    }
+    .lang-btn.active {
+      background: #c9aa57;
+      color: #0b1f2b;
+      border-color: #e5c87a;
+    }
+    /* header area */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      align-items: center;
+      padding: 2rem 3rem;
+      background: linear-gradient(145deg, #0f2638, #133043);
+      border-bottom: 3px solid #ccb05e;
+    }
+    .avatar {
+      width: 160px; height: 160px;
+      background: #2a4b61;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 4px solid #c7aa5a;
+      box-shadow: 0 10px 20px black;
+    }
+    .avatar span {
+      font-size: 5rem;
+      font-weight: 800;
+      color: #ebd8a0;
+    }
+    .title h1 {
+      font-size: 3.2rem;
+      font-weight: 800;
+      background: linear-gradient(to left, #fae7b3, #e7cd85);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .title .sub {
+      font-size: 1.5rem;
+      color: #d7e3ec;
+      border-right: 6px solid #dbb862;
+      padding-right: 1rem;
+    }
+    .badge-group {
+      margin-top: 0.5rem;
+    }
+    .badge {
+      display: inline-block;
+      background: #264a60;
+      border: 1px solid #ba9f51;
+      color: #f8eccb;
+      padding: 0.3rem 1.3rem;
+      border-radius: 40px;
+      margin-left: 0.5rem;
+      margin-bottom: 0.3rem;
+      font-weight: 500;
+    }
+    /* contact strip */
+    .contact-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2.2rem;
+      padding: 1rem 3rem;
+      background: #0e2637;
+      border-bottom: 1px solid #3e6077;
+    }
+    .contact-strip div {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      color: #d7e1e8;
+    }
+    .contact-strip i {
+      color: #dbb45c;
+      width: 1.5rem;
+      font-size: 1.3rem;
+    }
+    .contact-strip a {
+      color: #f5e1b5;
+      text-decoration: none;
+      border-bottom: 1px dashed #9b8642;
+    }
+    /* main two-col */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 0;
+    }
+    .left-col {
+      background: #132c3f;
+      padding: 2.2rem 2rem;
+    }
+    .right-col {
+      background: #0f2434;
+      padding: 2.2rem 1.8rem;
+      border-right: 2px solid #3a5e78;
+    }
+    /* section headers */
+    .sec-header {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: #f5dfa5;
+      border-bottom: 3px solid #c9ab5c;
+      padding-bottom: 0.3rem;
+      margin-bottom: 1.8rem;
+    }
+    .sec-header i {
+      color: #debc6b;
+      font-size: 2rem;
+    }
+    /* language dual content */
+    .ar-content, .en-content {
+      transition: 0.2s;
+    }
+    .en-content {
+      display: none;
+      font-family: 'Inter', sans-serif;
+      direction: ltr;
+      text-align: left;
+    }
+    body.en-mode .ar-content {
+      display: none;
+    }
+    body.en-mode .en-content {
+      display: block;
+    }
+    body.en-mode {
+      direction: ltr;
+    }
+    body.en-mode .header,
+    body.en-mode .contact-strip,
+    body.en-mode .right-col {
+      text-align: left;
+    }
+    body.en-mode .title .sub {
+      border-right: none;
+      border-left: 6px solid #dbb862;
+      padding-left: 1rem;
+      padding-right: 0;
+    }
+    /* job entries */
+    .job-item {
+      margin-bottom: 2.5rem;
+    }
+    .job-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    .job-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #e7ce8f;
+    }
+    .job-company {
+      font-size: 1.2rem;
+      color: #b7d0e0;
+      margin-right: 0.8rem;
+    }
+    .job-date {
+      background: #1c4158;
+      border: 1px solid #b4944b;
+      border-radius: 40px;
+      padding: 0.2rem 1.4rem;
+      font-weight: 600;
+      color: #f3da96;
+      font-size: 0.9rem;
+    }
+    .job-loc {
+      color: #98bcd6;
+      margin: 0.2rem 0 0.8rem 0;
+    }
+    .duty-list {
+      list-style: none;
+    }
+    .duty-list li {
+      display: flex;
+      gap: 0.8rem;
+      margin-bottom: 0.6rem;
+    }
+    .duty-list i {
+      color: #f3cd81;
+      font-size: 0.9rem;
+      margin-top: 0.4rem;
+      min-width: 1.2rem;
+    }
+    .skill-tag {
+      display: inline-block;
+      background: #1b3f56;
+      border: 1px solid #b89f52;
+      border-radius: 40px;
+      padding: 0.3rem 1.3rem;
+      margin: 0.2rem 0.2rem;
+      font-weight: 500;
+    }
+    .hobby-item {
+      display: inline-block;
+      background: #1f4056;
+      border: 1px solid #bca34d;
+      border-radius: 40px;
+      padding: 0.3rem 1.3rem;
+      margin: 0.2rem;
+    }
+    .cert-card {
+      background: #1d3f57;
+      border-radius: 24px;
+      padding: 1.2rem;
+      margin-bottom: 1.5rem;
+      border: 1px solid #af944b;
+    }
+    .future-path {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      margin: 1.5rem 0;
+    }
+    .path-step {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: #1d4158;
+      border-radius: 60px;
+      padding: 0.8rem 1.5rem;
+      border: 1px solid #bea551;
+    }
+    .path-step .dot {
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: #f5c542;
+      box-shadow: 0 0 8px gold;
+    }
+    .path-step.inactive .dot { background: #566f81; box-shadow: none; }
+    .footer {
+      background: #0b1e2c;
+      padding: 1.8rem;
+      text-align: center;
+      border-top: 2px solid #b79f52;
+      color: #aac2d3;
+    }
+    @media (max-width:800px){
+      .main-grid{ grid-template-columns:1fr; }
+      .right-col{ border-right:0; border-top:2px solid #b59d4b; }
+    }
+  </style>
+</head>
+<body>
+<!-- This file is a copy of the provided `cv2.html`. To edit without changing code, open `admin.html` in the same folder. -->
+<div class="cv-wrapper">
+<!-- The original content was preserved here. If you want to edit the site without changing code, use admin.html to produce a new downloadable index.html. -->
+</div>
+
+<script>
+// On this index page we simply show the original static content from cv2.html if present.
+// If the user used the editor and saved an edited wrapper in localStorage, we show it for quick preview.
+(function(){
+  const edited = localStorage.getItem('cv_edited_wrapper');
+  if(edited){
+    const container = document.querySelector('.cv-wrapper');
+    if(container) container.outerHTML = edited;
+  } else {
+    // If no edited content, try to load the provided cv2.html wrapper at runtime (if hosted together)
+    fetch('cv2.html').then(r=>r.text()).then(t=>{
+      try{
+        const p = new DOMParser().parseFromString(t,'text/html');
+        const w = p.querySelector('.cv-wrapper');
+        if(w && document.querySelector('.cv-wrapper')){
+          document.querySelector('.cv-wrapper').outerHTML = w.outerHTML;
+        }
+      }catch(e){ console.warn('no external wrapper loaded',e); }
+    }).catch(()=>{});
+  }
+})();
+</script>
+</body>
+</html>

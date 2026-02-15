@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>معاينة السيرة (Preview)</title>
+</head>
+<body>
+  <div id="status">جاري التحميل...</div>
+  <script>
+    (async ()=>{
+      const edited = localStorage.getItem('cv_edited_wrapper');
+      try{
+        const res = await fetch('cv2.html');
+        const t = await res.text();
+        const p = new DOMParser().parseFromString(t,'text/html');
+        if(edited){
+          // replace .cv-wrapper
+          const wrapper = p.querySelector('.cv-wrapper');
+          if(wrapper){ wrapper.outerHTML = edited; }
+        }
+        // write the full result for accurate preview
+        document.documentElement.innerHTML = '<!doctype html>'+p.documentElement.outerHTML;
+      }catch(e){
+        document.getElementById('status').textContent = 'خطأ في التحميل أو المعاينة. تأكد من وجود cv2.html في نفس المجلد.';
+      }
+    })();
+  </script>
+</body>
+</html>
