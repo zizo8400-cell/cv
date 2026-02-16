@@ -165,10 +165,15 @@
         reader.onload = function(ev){ try{ const data = ev.target.result; localStorage.setItem('profile_image', data); renderProfilePreview(); alert('تم حفظ الصورة محلياً. لعرضها في المعاينة اضغط "فتح معاينة" أو افتح index.html'); }catch(_){ alert('فشل الحفظ'); } };
         reader.readAsDataURL(f);
       } else { alert('اختر ملف صورة أولاً.'); }
+        // update preview iframe if present
+        try{ const iframe = document.getElementById('previewFrame'); if(iframe){ const ta = document.getElementById('taHtml'); loadPreviewFromHtml(ta.value); } }catch(_){ }
     }); }
 
     if(btnClearProfile){ btnClearProfile.addEventListener('click', ()=>{
-      try{ localStorage.removeItem('profile_image'); renderProfilePreview(); alert('أزيلت الصورة من التخزين المحلي.'); }catch(_){ alert('فشل الإزالة'); }
+      try{ localStorage.removeItem('profile_image'); renderProfilePreview(); // refresh preview iframe
+        try{ const iframe = document.getElementById('previewFrame'); if(iframe){ const ta = document.getElementById('taHtml'); loadPreviewFromHtml(ta.value); } }catch(_){ }
+        alert('أزيلت الصورة من التخزين المحلي.');
+      }catch(_){ alert('فشل الإزالة'); }
     }); }
   </script>
 </body>
