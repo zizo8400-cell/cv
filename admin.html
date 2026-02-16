@@ -27,6 +27,7 @@
       <button id="btnPreview" class="secondary">فتح معاينة</button>
       <button id="btnDownload" class="warn">تنزيل HTML محدث</button>
     </div>
+    <p class="hint">ملاحظة: افتح هذه الصفحة عبر خادم محلي (http://localhost:8000) لتعمل الوظائف بالكامل (fetch وlocalStorage وiframe). إذا فتحت الملف عبر <code>file://</code> قد لا تعمل المعاينة أو الحفظ.</p>
     <div style="margin-top:8px;display:flex;gap:8px;align-items:center">
       <label style="font-weight:600">Formspree endpoint / mailto:</label>
       <input id="formEndpoint" placeholder="https://formspree.io/f/your-id  or  mailto:you@example.com" style="flex:1;padding:6px;border-radius:6px;border:1px solid #ccc">
@@ -117,7 +118,17 @@
       const edited = document.getElementById('taHtml').value;
       if(!originalDocString){ alert('يرجى تحميل الموقع أولاً (تحميل الموقع الحالي).'); return; }
       // Replace the original wrapper HTML with the edited one
-      const replaced = originalDocString.replace(originalWrapperHTML, edited);
+      let replaced = originalDocString.replace(originalWrapperHTML, edited);
+      // If the user saved a profile image in localStorage, embed it into the downloaded HTML
+      try{
+        const pic = localStorage.getItem('profile_image');
+        if(pic){
+          // replace any avatar-img src attributes (both Arabic and English instances)
+          replaced = replaced.replace(/<img([^>]*class=("|')avatar-img("|')[^>]*)src=("|')([^"']*)("|')/g, function(m, g1){
+            return `<img${g1}src="`+pic+`"`;
+          });
+        }
+      }catch(_){ }
       const blob = new Blob([replaced], {type:'text/html;charset=utf-8'});
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = 'index.html'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
