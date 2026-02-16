@@ -7,12 +7,21 @@
   <style>
     body{font-family:Arial,Helvetica,sans-serif;background:#f4f6f8;color:#222;padding:18px}
     .wrap{max-width:1100px;margin:12px auto;background:#fff;padding:18px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,0.06)}
-    textarea{width:100%;height:320px;font-family:monospace;font-size:13px;margin-top:8px}
+    textarea{width:100%;height:320px;font-family:monospace;font-size:13px;margin-top:8px;padding:10px;border-radius:6px;border:1px solid #ddd}
     .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
     button{padding:10px 14px;border-radius:6px;border:none;background:#1766a3;color:#fff;cursor:pointer}
     button.secondary{background:#6c757d}
     button.warn{background:#d9534f}
     .hint{color:#666;margin-top:8px}
+    /* improved form controls */
+    input[type="text"], input[type="email"], input[type="url"], input[type="file"], input[type="search"], textarea{box-shadow:none; outline:none}
+    input, textarea{border-radius:6px;padding:8px;border:1px solid #cfd8df}
+    #profilePreview img{width:72px;height:72px;object-fit:cover}
+    #previewFrame{border:1px solid #d7dfe6;border-radius:6px}
+    #endpointResult{padding:8px;border-radius:6px;background:#f7fff7;display:none}
+    #endpointResult.error{background:#fff3f3;color:#900}
+    /* responsive tweaks */
+    @media (max-width:720px){ .row{flex-direction:column} button{width:100%} }
   </style>
 </head>
 <body>
@@ -31,7 +40,9 @@
     <div style="margin-top:8px;display:flex;gap:8px;align-items:center">
       <label style="font-weight:600">Formspree endpoint / mailto:</label>
       <input id="formEndpoint" placeholder="https://formspree.io/f/your-id  or  mailto:you@example.com" style="flex:1;padding:6px;border-radius:6px;border:1px solid #ccc">
+      <button id="btnTestEndpoint" class="secondary">اختبار نقطة النهاية</button>
     </div>
+    <div id="endpointResult" style="margin-top:8px;font-size:0.95rem;display:none"></div>
 
     <div style="margin-top:12px;display:flex;gap:12px;align-items:center;">
       <label style="font-weight:600">صورة الملف الشخصي:</label>
@@ -151,6 +162,46 @@
     // Persist endpoint as user types or changes field
     const epInput = document.getElementById('formEndpoint');
     if(epInput){ epInput.addEventListener('change', (e)=>{ try{ localStorage.setItem('form_endpoint', e.target.value||''); alert('تم حفظ نقطة النهاية (Form endpoint) محلياً.'); }catch(_){ } }); }
+
+    // Test endpoint button: attempts a minimal request or opens mail client for mailto: links
+    const btnTest = document.getElementById('btnTestEndpoint');
+    const endpointResult = document.getElementById('endpointResult');
+    function showEndpointMsg(text, isError){ if(!endpointResult) return; endpointResult.style.display='block'; endpointResult.style.color = isError ? '#b00' : '#070'; endpointResult.textContent = text; }
+    // apply visual error class when needed
+    function setEndpointClass(isError){ try{ if(!endpointResult) return; endpointResult.classList.toggle('error', !!isError); }catch(_){ } }
+    if(btnTest){ btnTest.addEventListener('click', async ()=>{
+      try{
+        const ep = (document.getElementById('formEndpoint')||{}).value || localStorage.getItem('form_endpoint') || '';
+        if(!ep){ showEndpointMsg('لم تقم بتحديد نقطة نهاية. أدخل https://formspree.io/f/your-id أو mailto:you@example.com ثم اضغط حفظ.', true); return; }
+        // mailto -> open mail client with sample subject/body
+        if(ep.startsWith('mailto:')){
+          const base = ep.split('?')[0];
+          const subject = encodeURIComponent('Test message from admin');
+          const body = encodeURIComponent('This is a test message to verify that mailto links open the mail client.');
+          const sep = base.includes('?') ? '&' : '?';
+          const mailto = `${base}${sep}subject=${subject}&body=${body}`;
+          window.location.href = mailto;
+          setEndpointClass(false);
+          showEndpointMsg('فتح برنامج البريد لاختبار mailto:. أكمل الإرسال من برنامج البريد إذا رغبت.', false);
+          return;
+        }
+        // try simple POST to endpoint with CORS; Formspree accepts FormData
+        if(/^https?:\/\//i.test(ep)){
+          showEndpointMsg('جارٍ إرسال طلب اختبار إلى نقطة النهاية...', false);
+          const form = new FormData(); form.append('name','Test'); form.append('email','test@example.com'); form.append('message','This is a test');
+          try{
+            const res = await fetch(ep, { method:'POST', body: form, headers:{ 'Accept':'application/json' }, mode:'cors' });
+            if(res.ok){ setEndpointClass(false); showEndpointMsg('اختبار ناجح: نقطة النهاية استقبلت الطلب. تأكد من استلام الرسائل في لوحة Formspree.', false); }
+            else { let msg = 'نقطة النهاية ردّت بحالة فشل: ' + res.status; try{ const j = await res.json(); if(j && j.error) msg += ' - ' + j.error; }catch(_){ } setEndpointClass(true); showEndpointMsg(msg, true); }
+          }catch(err){
+            if(!navigator.onLine) { setEndpointClass(true); showEndpointMsg('أنت غير متصل بالإنترنت. تأكد من الاتصال وحاول مجدداً.', true); }
+            else { setEndpointClass(true); showEndpointMsg('خطأ في الشبكة أو تم حظر الطلب (CORS). إذا فتحت الصفحة عبر file:// فإن الطلب سيفشل. شغّل خادماً محلياً أو استضف الملفات ثم جرّب مجدداً.', true); }
+          }
+          return;
+        }
+        showEndpointMsg('تنسيق نقطة النهاية غير معروف. استخدم https:// أو mailto:', true);
+      }catch(e){ showEndpointMsg('حدث خطأ أثناء اختبار نقطة النهاية.', true); }
+    }); }
 
     // Profile image upload/save/clear
     const profileFile = document.getElementById('profileFile');

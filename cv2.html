@@ -357,9 +357,12 @@
     /* Contact form */
     .contact-form { background:#123242; padding:1rem; border-radius:12px; margin-top:1rem; border:1px solid #2f6b86; color:#e7f6fb }
     .contact-form label{display:block;font-size:0.95rem;margin-bottom:6px}
-    .contact-form input,.contact-form textarea{width:100%;padding:8px;border-radius:6px;border:1px solid #2a5567;background:#0d2a36;color:#eaf6fb}
-    .contact-form textarea{min-height:100px;resize:vertical}
-    .contact-form .btn-send{margin-top:8px;background:#caa85a;color:#06212a;border:none;padding:8px 12px;border-radius:6px;cursor:pointer}
+    .contact-form input,.contact-form textarea{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:linear-gradient(180deg,#0f2a36,#0b232d);color:#eaf6fb}
+    .contact-form textarea{min-height:120px;resize:vertical}
+    .contact-form .btn-send{margin-top:10px;background:#caa85a;color:#06212a;border:none;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700}
+    .contact-form .result{display:none;margin-top:8px;padding:8px;border-radius:6px}
+    .contact-form .result.success{background:#123b2b;color:#bff0c8}
+    .contact-form .result.error{background:#3b1212;color:#ffd6d6}
   </style>
 </head>
 <body>
